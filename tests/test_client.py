@@ -87,6 +87,23 @@ def revoked_own_rights():
 
 
 @test
+def revoked_own_rights_unknown_player_or_no_menu():
+    game = client(master=True)
+    game.run("g_currentMission.playerUserId = 77; MENU = nil;"
+             " g_inGameMenu = {isMasterUser = true, onMasterUserRemoved = function(self, user) MENU = user end,"
+             " updateHasMasterRights = function(self) UPDATED = self.isMasterUser end}; AutoAdmin.onRevoke(77)")
+    check(game.ev("MENU") is None and game.ev("g_inGameMenu.isMasterUser") is False and game.ev("UPDATED") is False
+          and game.ev("g_currentMission.isMasterUser") is False,
+          "CLI-011 this player unknown to the user manager: the menu's flag goes off, updateHasMasterRights runs")
+    game.run("g_inGameMenu = {isMasterUser = true}; g_currentMission.isMasterUser = true; AutoAdmin.onRevoke(77)")
+    check(game.ev("g_inGameMenu.isMasterUser") is False and game.ev("g_currentMission.isMasterUser") is False,
+          "CLI-011 a menu without updateHasMasterRights: only its flag")
+    game.run("g_inGameMenu = nil; g_currentMission.inGameMenu = nil; g_currentMission.isMasterUser = true;"
+             " AutoAdmin.onRevoke(77)")
+    check(game.ev("g_currentMission.isMasterUser") is False, "CLI-011 without a menu only the game's flag changes")
+
+
+@test
 def revoke_without_a_mission():
     game = new_game()
     game.run("g_currentMission = nil; AutoAdmin.onRevoke(5); g_currentMission = {}; AutoAdmin.onRevoke(5)")

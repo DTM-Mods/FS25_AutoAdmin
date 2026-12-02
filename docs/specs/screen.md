@@ -7,8 +7,8 @@ sends every change to the server, which checks the rights again (REQ-001).
 - **SCR-001** At the end of mission loading, on every machine except a dedicated server, the screen is loaded from
   `gui/AutoAdminDialog.xml` as the dialog `AutoAdminDialog`. Without it loaded the key opens nothing.
 - **SCR-002** Opening the screen clears the list and the status line, shows `-` for every count, "Loading from the
-  server..." as subtitle and in the list, no details, and asks the server for the list (NET-001, open). Closing it
-  tells the server (close).
+  server..." as subtitle and in the list, no details, puts the focus on the player list and asks the server for the
+  list (NET-001, open). Closing it tells the server (close).
 - **SCR-003** A list that arrives while the screen is closed is kept by the client (CLI-020) but not shown.
 
 ## Header
@@ -21,7 +21,8 @@ sends every change to the server, which checks the rights again (REQ-001).
 - **SCR-020** A row shows the role's icon (member: a person, admin: a shield, super admin: a crown) in the role's
   color (member gray, admin green, super admin gold) on a tile, a dot in the online or the offline color, the name,
   a status line, a badge with the role's name in the role's color on the role's color at 16 % opacity, and the date
-  and time of "last joined" on two lines (`-` and nothing for a player who never joined).
+  and time of "last joined" on two lines (`-` and nothing for a player who never joined; a value without a space
+  stays whole on the first line).
 - **SCR-021** The status line is "You" for the player's own entry, then "Online", "Online, admin now" or "Offline",
   then "Locked out" for a locked-out player, joined by "  ·  ".
 - **SCR-022** Selecting a row shows that player's details. When a new list arrives the same player stays selected

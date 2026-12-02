@@ -182,6 +182,23 @@ def skipped_join_checks():
 
 
 @test
+def join_check_when_the_game_cant_give_rights():
+    game = server()
+    game.run("FILES[AutoAdmin:getFilename()] = {"
+             "['autoAdmin.players.player(0)#uniqueUserId'] = 'uid-al', ['autoAdmin.players.player(0)#name'] = 'Al',"
+             "['autoAdmin.players.player(0)#role'] = 'admin', ['autoAdmin.players.player(0)#restored'] = 2};"
+             " startServer(true); UserManager.addMasterUserByConnection = nil; UserManager.addMasterUser = nil;"
+             " LOG = {}; al, alConn = joinUser('Al', 'uid-al')")
+    check(game.ev("al.isMasterUser") is False and game.logged("[AutoAdmin] can't make Al admin") is not None,
+          "ROLE-017 ROLE-020 the game has neither function: no admin rights")
+    check(game.ev("entryFor('Al').restored") == 3, "ROLE-017 the restored count still goes up by 1")
+    check(game.logged("[AutoAdmin] Al joined: admin, admin rights given") is not None, "ROLE-017 the log line still says given")
+    n = game.ev("lastOf(alConn, AutoAdminNoticeEvent)")
+    check(n is not None and n.key == "aa_notice_welcomeAdmin" and n.arg == "Al",
+          "ROLE-017 the welcome back notice is still sent")
+
+
+@test
 def how_admin_rights_are_given():
     game = server()
     game.run("u, c = joinUser('Ann', 'uid-ann'); calls = {};"
@@ -320,6 +337,10 @@ def password_logins_ignored():
     check(game.ev("#AutoAdmin.players") == 0, "ROLE-035 ignored while the mod grants rights itself")
     game.run("UserManager.autoAdminAddedHandler(g_currentMission.userManager, nil)")
     check(game.ev("#AutoAdmin.players") == 0, "ROLE-035 a login without a user is ignored")
+    game.run("FILES = {}; noid = connectUser('NoId', ''); passwordLogin(noid); nil2 = connectUser('Nil', nil);"
+             " passwordLogin(nil2)")
+    check(game.ev("#AutoAdmin.players") == 0 and game.ev("countKeys(FILES)") == 0 and game.ev("noid.isMasterUser"),
+          "ROLE-035 a player without a unique user id: the login works, the list doesn't change, nothing saved")
 
 
 @test

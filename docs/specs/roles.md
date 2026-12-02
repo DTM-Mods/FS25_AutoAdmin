@@ -19,8 +19,9 @@ All of this runs on the server of a multiplayer game only.
 - **ROLE-010** When a player has finished joining (the game's `FSBaseMission.onConnectionFinishedLoading`), the
   server checks them 3,000 ms of update time later, not earlier, so their game is ready by then.
 - **ROLE-011** The check puts a player who isn't on the list yet on it as a member, by their unique user id, with
-  their nickname (`?` when the game gives none; an empty nickname stays empty) and "first seen" set to now (the game's date as `YYYY-MM-DD HH:MM`). A player
-  who is on the list already keeps their entry; it takes their current nickname, when they have one.
+  their nickname (`?` when the game gives none; an empty nickname stays empty) and "first seen" set to now (the
+  game's date as `YYYY-MM-DD HH:MM`). A player who is on the list already keeps their entry; it takes their current
+  nickname, when they have one.
 - **ROLE-012** Every check sets "last joined" to now, saves the list (FILE-020) and sends the new list to every
   open admin screen (REQ-040).
 - **ROLE-013** An admin or super admin who has no admin rights at the check gets them (ROLE-020), their restored
@@ -32,6 +33,9 @@ All of this runs on the server of a multiplayer game only.
 - **ROLE-015** A member gets no admin rights when joining.
 - **ROLE-016** A player who left before the check, the host and a player without a unique user id are skipped:
   the list doesn't change and nothing is saved.
+- **ROLE-017** When the game has neither of the functions that give admin rights (ROLE-020), the check of an admin
+  or super admin still raises their restored count by 1, logs `<name> joined: <role>, admin rights given` and sends
+  the welcome back notice, although the player gets no admin rights.
 
 ## Giving and taking admin rights
 - **ROLE-020** The mod gives admin rights with the game's `UserManager:addMasterUserByConnection` when the game has
@@ -56,8 +60,8 @@ All of this runs on the server of a multiplayer game only.
 - **ROLE-033** With "Remember password logins" off (and a super admin on the list), a member's password login gives
   admin rights for this session only: the role stays member, there is no notice and nothing is saved.
 - **ROLE-034** The password login of an admin or super admin changes nothing on the list.
-- **ROLE-035** Password logins are ignored on a client, in single player, for the host and while the mod is
-  granting admin rights itself.
+- **ROLE-035** Password logins are ignored on a client, in single player, for the host, for a player without a
+  unique user id and while the mod is granting admin rights itself: the list doesn't change and nothing is saved.
 
 ## Locked out
 - **ROLE-040** A member whom a super admin demoted in the admin screen is locked out. Promoting them again in the

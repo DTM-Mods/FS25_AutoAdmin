@@ -23,7 +23,7 @@ function rgba(t) return string.format('%.3f %.3f %.3f %.3f', t[1], t[2], t[3], t
 function cell(i, name) return D.playerList.cells[i]:getAttribute(name) end
 """
 
-# the colors of SCR-062, as rgba() prints them
+# the screen's colors (screen.md), as rgba() prints them
 GOLD, GREEN, MEMBER = "0.851 0.643 0.255 1.000", "0.435 0.749 0.541 1.000", "0.659 0.671 0.639 1.000"
 ONLINE, OFFLINE = "0.373 0.816 0.478 1.000", "0.345 0.357 0.337 1.000"
 NIGHT, WHITE, OFF = "0.078 0.200 0.149 1.000", "0.957 0.945 0.910 1.000", "0.290 0.298 0.282 1.000"
@@ -86,6 +86,7 @@ def opening_and_closing():
           and game.ev("D.emptyText.visible") is False, "SCR-002 loading as subtitle and in the list")
     check(game.ev("D.detailBox.visible") is False and game.ev("D.detailEmpty.visible") is False,
           "SCR-002 no details")
+    check(game.ev("FocusManager.focused == D.playerList"), "SCR-002 the focus is on the player list")
     req = game.ev("SERVER_CONNECTION.sent[1]")
     check(game.ev("#SERVER_CONNECTION.sent") == 1 and req.action == 1, "SCR-002 opening asks the server (open)")
     check(TEXTS_EN["aa_loading"] == "Loading from the server...", "SCR-002 the loading text")
@@ -143,6 +144,9 @@ def the_rows():
           "SCR-020 last joined: date and time on two lines")
     check(game.ev("cell(3, 'lastDate').text") == "-" and game.ev("cell(3, 'lastTime').text") == "",
           "SCR-020 never joined: - and nothing")
+    game.run("AutoAdmin.onData(DATA(true, true, '', {E(1, 'Odd', 0, true, {lastSeen = '2026-11-18'})}))")
+    check(game.ev("cell(1, 'lastDate').text") == "2026-11-18" and game.ev("cell(1, 'lastTime').text") == "",
+          "SCR-020 a value without a space stays whole on the first line")
 
 
 @test

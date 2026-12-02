@@ -12,9 +12,11 @@ What a player's own game does with what the server sends, and the key that opens
 - **CLI-010** When the server revokes a player's admin rights (NET-030), every client takes that player's admin
   rights away too, if the player is known and has them (with the game's `removeMasterUser`, or by switching the
   admin flag off without it).
-- **CLI-011** When it is this player's own rights: the game is told they are no longer admin, the ESC menu is told
-  (its `onMasterUserRemoved`; without it, the menu's admin flag goes off and its `updateHasMasterRights` runs), and an
-  open admin screen closes.
+- **CLI-011** When it is this player's own rights: the game is told they are no longer admin, the ESC menu
+  (`g_inGameMenu`, else the mission's `inGameMenu`) is told with its `onMasterUserRemoved`; when the menu has no such
+  function, or this player is unknown to the user manager, the menu's admin flag goes off and its
+  `updateHasMasterRights` runs when it has one. An open admin screen closes. Without a menu only the game's flag
+  changes, without an error.
 - **CLI-012** A revoke that arrives without a mission or user manager does nothing and gives no error.
 
 ## The list
