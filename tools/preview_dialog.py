@@ -2,7 +2,7 @@
 
 Usage: python tools/preview_dialog.py [out.png]      (default previews/admin_screen.png)
 
-It reads our own profiles and elements (positions, sizes, anchors, colours, text settings) and the GUI sheet
+It reads our own profiles and elements (positions, sizes, anchors, colors, text settings) and the GUI sheet
 gui/autoAdmin_ui.dds, and fills the dynamic parts with the sample data below. The game's own pieces (dialog
 frame, slider, button bar with key glyphs) and its font are drawn as look-alikes, so they are close, not exact.
 """

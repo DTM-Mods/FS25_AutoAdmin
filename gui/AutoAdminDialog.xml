@@ -259,7 +259,7 @@
             <position value="12px -84px"/>
             <size value="730px 506px"/>
         </Profile>
-        <!-- the scrollbar: anchors must come from a profile (an inline "with" is ignored, the bar then sits centred) -->
+        <!-- the scrollbar: anchors must come from a profile (an inline "with" is ignored, the bar then sits centered) -->
         <Profile name="aaListSliderBox" extends="fs25_listSliderBox" with="anchorTopRight">
             <position value="-8px -84px"/>
             <size value="10px 506px"/>

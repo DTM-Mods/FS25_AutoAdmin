@@ -169,7 +169,7 @@ streamWriteUInt8, streamWriteUInt16, streamWriteInt32, streamWriteString, stream
 streamReadUInt8, streamReadUInt16, streamReadInt32, streamReadString, streamReadBool = r, r, r, r, r
 
 ----------------------------------------------------------------------------------------------------------------
--- Users and the user manager (FS22 behaviour)
+-- Users and the user manager (FS22 behavior)
 ----------------------------------------------------------------------------------------------------------------
 User = {}
 User.__index = User

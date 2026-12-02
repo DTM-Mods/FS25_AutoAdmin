@@ -71,10 +71,11 @@ multiplayer mod, everyone needs the same zip).
 | `scripts/AutoAdmin.lua` | The list, the server hooks (join, admin login), requests from the screen, client glue |
 | `scripts/AutoAdminEvents.lua` | Network events: request, data, notice, revoke |
 | `scripts/gui/AutoAdminDialog.lua`, `gui/AutoAdminDialog.xml` | The admin screen |
-| `scripts/gui/AutoAdminGui.lua`, `gui/autoAdmin_ui.dds` | The GUI image sheet and colours |
+| `scripts/gui/AutoAdminGui.lua`, `gui/autoAdmin_ui.dds` | The GUI image sheet and colors |
 | `tools/make_textures.py` | Draws the GUI sheet and the mod icon (Pillow) |
 | `tools/preview_dialog.py` | Renders the admin screen from the XML with sample players (`previews/admin_screen.png`) |
-| `tests/run.py` | Offline tests of the server logic (`pip install lupa`, then `python tests/run.py`) |
+| `docs/specs/` | What the mod must do, as numbered requirements (spec-driven: every change starts there) |
+| `tests/run_all.py` | Offline tests (`pip install lupa`, then `python tests/run_all.py`); they name the requirement IDs they check |
 
 Game functions used (FS22 names, checked against FS25 mods where possible): `UserManager:addMasterUserByConnection`,
 `addMasterUser`, `removeMasterUser`, `User:getIsMasterUser`, `FSBaseMission.onConnectionFinishedLoading`. The server

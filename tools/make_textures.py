@@ -40,7 +40,7 @@ def cell_canvas():
 
 
 def shield_path(cx, cy, w, h):
-    """Points of a shield outline centred on (cx, cy)."""
+    """Points of a shield outline centered on (cx, cy)."""
     pts = []
     top = cy - h / 2
     left, right = cx - w / 2, cx + w / 2

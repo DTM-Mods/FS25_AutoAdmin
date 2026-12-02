@@ -1,4 +1,4 @@
--- Auto Admin: our GUI image sheet (gui/autoAdmin_ui.dds, drawn by tools/make_textures.py) and the screen's colours.
+-- Auto Admin: our GUI image sheet (gui/autoAdmin_ui.dds, drawn by tools/make_textures.py) and the screen's colors.
 -- Every fill, tile and icon on the admin screen is a white cell of the sheet, tinted. A Bitmap without an image of
 -- its own draws the game's whole GUI atlas, so every Bitmap in our XML gets a cell: static ones are named
 -- "aaImg_<cell>", the others are set in AutoAdminDialog.lua.
@@ -9,7 +9,7 @@ AutoAdminGui = {}
 AutoAdminGui.FILENAME = "gui/autoAdmin_ui.dds"
 AutoAdminGui.SIZE = 512
 AutoAdminGui.CELL = 64
-AutoAdminGui.INSET = 2      -- keeps the neighbouring cells out of the filtered edge
+AutoAdminGui.INSET = 2      -- keeps the neighboring cells out of the filtered edge
 -- cell order of the sheet (8 per row), the same as CELLS in tools/make_textures.py
 AutoAdminGui.CELLS = {"solid", "circle", "tile", "shield", "user", "key", "clock", "pause",
     "play", "trash", "plus", "refresh", "check", "power", "ring", "chevron",
