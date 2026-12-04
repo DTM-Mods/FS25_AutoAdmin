@@ -44,7 +44,7 @@ Nur für den Mehrspielermodus: auf dem Server und im Spiel jedes Spielers instal
 Changelog 1.0.0.4:
 - Behoben: Wenn das Spiel keine Admin-Rechte vergeben kann, wird einem Spieler, den ein Super-Admin befördert, nicht mehr gesagt, er sei zum Admin gemacht worden.
 - Behoben: Ein Spieler, der mit leerem Namen beitritt, steht als "?" auf der Liste statt ohne Namen.
-- Behoben: Bei ausgeschalteten Passwort-Anmeldungen wird ein Spieler, den das Admin-Passwort auf die Liste gesetzt hat, gespeichert und sofort in offenen Admin-Übersichten angezeigt.
+- Behoben: Bei ausgeschaltetem "Passwort-Anmeldungen merken" wird ein Spieler, den das Admin-Passwort auf die Liste gesetzt hat, gespeichert und sofort in offenen Admin-Übersichten angezeigt.
 - Der Server speichert die Liste nicht mehr bei einer Anfrage, die er nicht kennt.]]></de>
     </description>
     <iconFilename>icon_autoAdmin.dds</iconFilename>
