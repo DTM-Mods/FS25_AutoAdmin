@@ -190,12 +190,14 @@ def join_check_when_the_game_cant_give_rights():
              " startServer(true); UserManager.addMasterUserByConnection = nil; UserManager.addMasterUser = nil;"
              " LOG = {}; al, alConn = joinUser('Al', 'uid-al')")
     check(game.ev("al.isMasterUser") is False and game.logged("[AutoAdmin] can't make Al admin") is not None,
-          "ROLE-017 ROLE-020 the game has neither function: no admin rights")
-    check(game.ev("entryFor('Al').restored") == 3, "ROLE-017 the restored count still goes up by 1")
-    check(game.logged("[AutoAdmin] Al joined: admin, admin rights given") is not None, "ROLE-017 the log line still says given")
-    n = game.ev("lastOf(alConn, AutoAdminNoticeEvent)")
-    check(n is not None and n.key == "aa_notice_welcomeAdmin" and n.arg == "Al",
-          "ROLE-017 the welcome back notice is still sent")
+          "ROLE-018 ROLE-020 the game has neither function: no admin rights")
+    check(game.ev("entryFor('Al').restored") == 2, "ROLE-018 ROLE-020 the restored count stays as it is")
+    check(game.logged("admin rights given") is None
+          and game.logged("[AutoAdmin] Al joined: admin, but the game could not give admin rights") is not None,
+          "ROLE-018 the log says the game could not give admin rights, not that they were given")
+    check(game.ev("lastOf(alConn, AutoAdminNoticeEvent)") is None, "ROLE-018 ROLE-020 no welcome back notice")
+    check(game.ev("entryFor('Al').lastSeen") not in (None, "") and game.ev("countKeys(FILES)") > 0,
+          "ROLE-018 the rest of the check still happens: last joined is set and the list saved")
 
 
 @test

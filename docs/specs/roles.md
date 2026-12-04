@@ -33,14 +33,19 @@ All of this runs on the server of a multiplayer game only.
 - **ROLE-015** A member gets no admin rights when joining.
 - **ROLE-016** A player who left before the check, the host and a player without a unique user id are skipped:
   the list doesn't change and nothing is saved.
-- **ROLE-017** When the game has neither of the functions that give admin rights (ROLE-020), the check of an admin
-  or super admin still raises their restored count by 1, logs `<name> joined: <role>, admin rights given` and sends
-  the welcome back notice, although the player gets no admin rights.
+- ~~**ROLE-017**~~ Retired in 1.0.0.3, replaced by ROLE-018 (the check counted and announced rights the game
+  couldn't give).
+- **ROLE-018** When the game has neither of the functions that give admin rights (ROLE-020), the check of an admin
+  or super admin gives no admin rights, leaves their restored count as it is, logs `<name> joined: <role>, but the
+  game could not give admin rights` and sends no welcome back notice; the rest of the check (ROLE-012) still
+  happens.
 
 ## Giving and taking admin rights
 - **ROLE-020** The mod gives admin rights with the game's `UserManager:addMasterUserByConnection` when the game has
   it and the player has a connection, otherwise with `addMasterUser`; without either the log says
-  `can't make <name> admin: the game has no addMasterUser` and the player gets no rights.
+  `can't make <name> admin: the game has no addMasterUser` and the player gets no rights. The grant reports whether
+  it called one of the two functions; only then do the join check's count, log line and notice follow (ROLE-013,
+  ROLE-018).
 - **ROLE-021** The mod's own grants are not password logins: they never change a role (ROLE-030 to ROLE-034 don't
   apply to them).
 - **ROLE-022** The mod takes admin rights away with the game's `UserManager:removeMasterUser` (without it, by

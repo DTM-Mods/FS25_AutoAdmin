@@ -269,8 +269,10 @@ function AutoAdmin.isHostUser(user)
     return connection == nil or connection:getIsLocal()
 end
 
+-- gives the player admin rights; false when the game has no function for it
 function AutoAdmin:grant(user)
     local um = g_currentMission.userManager
+    local granted = true
     self.granting = true
     if um.addMasterUserByConnection ~= nil and user:getConnection() ~= nil then
         um:addMasterUserByConnection(user:getConnection())
@@ -278,8 +280,10 @@ function AutoAdmin:grant(user)
         um:addMasterUser(user)
     else
         log("can't make %s admin: the game has no addMasterUser", tostring(user:getNickname()))
+        granted = false
     end
     self.granting = false
+    return granted
 end
 
 function AutoAdmin:revoke(user)
@@ -319,10 +323,13 @@ function AutoAdmin:onJoinDue(connection)
     end
     entry.lastSeen = now()
     if entry.role >= AutoAdmin.ROLE.ADMIN and not user:getIsMasterUser() then
-        self:grant(user)
-        entry.restored = entry.restored + 1
-        log("%s joined: %s, admin rights given", entry.name, AutoAdmin.ROLE_KEYS[entry.role])
-        self:notify(user, entry.role == AutoAdmin.ROLE.SUPER and "aa_notice_welcomeSuper" or "aa_notice_welcomeAdmin", entry.name)
+        if self:grant(user) then
+            entry.restored = entry.restored + 1
+            log("%s joined: %s, admin rights given", entry.name, AutoAdmin.ROLE_KEYS[entry.role])
+            self:notify(user, entry.role == AutoAdmin.ROLE.SUPER and "aa_notice_welcomeSuper" or "aa_notice_welcomeAdmin", entry.name)
+        else
+            log("%s joined: %s, but the game could not give admin rights", entry.name, AutoAdmin.ROLE_KEYS[entry.role])
+        end
     end
     self:saveToFile()
     self:pushToSubscribers()

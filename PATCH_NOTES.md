@@ -1,5 +1,9 @@
 # Patch notes
 
+## 1.0.0.3
+
+- Fixed: when the game can't give admin rights, an admin who joins is no longer told that their admin rights are restored, and the server log says the rights could not be given (before, it said they were given and counted the restore).
+
 ## 1.0.0.2
 
 - The changelog is in the mod description now (ModHub's TestRunner asks for one in every update). No change in the game.
