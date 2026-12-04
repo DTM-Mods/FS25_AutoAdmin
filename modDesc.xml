@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <modDesc descVersion="116">
     <author>DTM Mods, Fennell</author>
-    <version>1.0.0.3</version>
+    <version>1.0.0.4</version>
     <title>
         <en>Auto Admin</en>
     </title>
@@ -21,8 +21,11 @@ The admin password works as before. The first player who logs in with it becomes
 
 Multiplayer only: install it on the server and on every player's game. The list is kept on the server in modSettings/FS25_AutoAdmin/admins.xml.
 
-Changelog 1.0.0.3:
-- Fixed: when the game can't give admin rights, an admin who joins is no longer told that their admin rights are restored.]]></en>
+Changelog 1.0.0.4:
+- Fixed: when the game can't give admin rights, a player a super admin promotes is no longer told they were made an admin.
+- Fixed: a player who joins with an empty name is listed as "?" instead of with no name.
+- Fixed: with "Remember password logins" off, a player the admin password put on the list is saved and shown in open admin screens right away.
+- The server no longer saves the list for a request it doesn't know.]]></en>
         <de><![CDATA[Beschreibung: Der Server merkt sich, wer seine Admins sind, und macht sie bei jedem Beitreten wieder zum Admin. Es wird nirgends ein Passwort gespeichert, weder auf dem Server noch auf den Rechnern der Spieler.
 Tastenkombinationen: Linke Alt-Taste+A öffnet die Admin-Übersicht (nur für Admins). Controller: standardmäßig keine Belegung, unter Einstellungen > Steuerung festlegen.
 GitHub: https://github.com/DTM-Mods/FS25_AutoAdmin
@@ -38,8 +41,11 @@ Das Admin-Passwort funktioniert wie bisher. Der erste Spieler, der sich damit an
 
 Nur für den Mehrspielermodus: auf dem Server und im Spiel jedes Spielers installieren. Die Liste liegt auf dem Server in modSettings/FS25_AutoAdmin/admins.xml.
 
-Changelog 1.0.0.3:
-- Behoben: Wenn das Spiel keine Admin-Rechte vergeben kann, wird einem beitretenden Admin nicht mehr gesagt, seine Admin-Rechte seien wiederhergestellt.]]></de>
+Changelog 1.0.0.4:
+- Behoben: Wenn das Spiel keine Admin-Rechte vergeben kann, wird einem Spieler, den ein Super-Admin befördert, nicht mehr gesagt, er sei zum Admin gemacht worden.
+- Behoben: Ein Spieler, der mit leerem Namen beitritt, steht als "?" auf der Liste statt ohne Namen.
+- Behoben: Bei ausgeschalteten Passwort-Anmeldungen wird ein Spieler, den das Admin-Passwort auf die Liste gesetzt hat, gespeichert und sofort in offenen Admin-Übersichten angezeigt.
+- Der Server speichert die Liste nicht mehr bei einer Anfrage, die er nicht kennt.]]></de>
     </description>
     <iconFilename>icon_autoAdmin.dds</iconFilename>
     <multiplayer supported="true" />

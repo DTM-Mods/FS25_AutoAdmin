@@ -18,10 +18,8 @@ All of this runs on the server of a multiplayer game only.
 ## Joining
 - **ROLE-010** When a player has finished joining (the game's `FSBaseMission.onConnectionFinishedLoading`), the
   server checks them 3,000 ms of update time later, not earlier, so their game is ready by then.
-- **ROLE-011** The check puts a player who isn't on the list yet on it as a member, by their unique user id, with
-  their nickname (`?` when the game gives none; an empty nickname stays empty) and "first seen" set to now (the
-  game's date as `YYYY-MM-DD HH:MM`). A player who is on the list already keeps their entry; it takes their current
-  nickname, when they have one.
+- ~~**ROLE-011**~~ Retired in 1.0.0.4, replaced by ROLE-019 (an empty nickname put a player on the list with an
+  empty name).
 - **ROLE-012** Every check sets "last joined" to now, saves the list (FILE-020) and sends the new list to every
   open admin screen (REQ-040).
 - **ROLE-013** An admin or super admin who has no admin rights at the check gets them (ROLE-020), their restored
@@ -39,6 +37,10 @@ All of this runs on the server of a multiplayer game only.
   or super admin gives no admin rights, leaves their restored count as it is, logs `<name> joined: <role>, but the
   game could not give admin rights` and sends no welcome back notice; the rest of the check (ROLE-012) still
   happens.
+- **ROLE-019** The check puts a player who isn't on the list yet on it as a member, by their unique user id, with
+  their nickname (`?` when the game gives none or an empty one) and "first seen" set to now (the game's date as
+  `YYYY-MM-DD HH:MM`). A player who is on the list already keeps their entry; it takes their current nickname, when
+  they have one that isn't empty.
 
 ## Giving and taking admin rights
 - **ROLE-020** The mod gives admin rights with the game's `UserManager:addMasterUserByConnection` when the game has
@@ -54,7 +56,7 @@ All of this runs on the server of a multiplayer game only.
 
 ## Password logins
 - **ROLE-030** A player who becomes admin with the admin password (the game's `UserManager.addMasterUser`) and isn't
-  on the list yet is put on it as a member first (ROLE-011).
+  on the list yet is put on it as a member first (ROLE-019).
 - **ROLE-031** The first password login on a server whose list has no super admin makes that player super admin
   ("given by": first admin login), even with "Remember password logins" off. The log says `<name> is the first super
   admin (first admin password login)`, the player gets "<name>, you are this server's first super admin. Left Alt+A
@@ -62,11 +64,13 @@ All of this runs on the server of a multiplayer game only.
 - **ROLE-032** Once there is a super admin, a member's password login makes them admin ("given by": admin password).
   The log says `<name> logged in with the admin password: now an admin`, the player gets "<name>, the server
   remembers you as an admin from now on.", the list is saved and open admin screens get it.
-- **ROLE-033** With "Remember password logins" off (and a super admin on the list), a member's password login gives
-  admin rights for this session only: the role stays member, there is no notice and nothing is saved.
+- ~~**ROLE-033**~~ Retired in 1.0.0.4, replaced by ROLE-036 (a player the login put on the list was not saved).
 - **ROLE-034** The password login of an admin or super admin changes nothing on the list.
 - **ROLE-035** Password logins are ignored on a client, in single player, for the host, for a player without a
   unique user id and while the mod is granting admin rights itself: the list doesn't change and nothing is saved.
+- **ROLE-036** With "Remember password logins" off (and a super admin on the list), a member's password login gives
+  admin rights for this session only: the role stays member and there is no notice. Nothing is saved, unless the
+  login put the player on the list (ROLE-030): then the list is saved and open admin screens get it.
 
 ## Locked out
 - **ROLE-040** A member whom a super admin demoted in the admin screen is locked out. Promoting them again in the

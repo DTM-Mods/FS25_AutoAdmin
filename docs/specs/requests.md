@@ -28,8 +28,8 @@ server checks the rights of the player behind every request again and answers wi
 - **REQ-023** A promotion to admin or super admin sets the role, "role given" to now, "given by" to the nickname of
   the player who asked (`?` without one) and lifts a lock (ROLE-040). A target who is online and has no admin rights
   gets them right away (ROLE-020); a target who is online gets "<by> made you an admin." (or "<by> made you a super
-  admin."). The answer is "<name> is now an admin." (or "<name> is now a super admin."), and the log says
-  `<by> made <name> admin` (or `superAdmin`).
+  admin."), except when the game can't give the rights (REQ-029). The answer is "<name> is now an admin." (or
+  "<name> is now a super admin."), and the log says `<by> made <name> admin` (or `superAdmin`).
 - **REQ-024** A demotion to member sets the role, "role given" and "given by" the same way and locks the player out
   (ROLE-040). A target who is online and has admin rights loses them right away (ROLE-022) and gets the warning
   "<by> made you a member: your admin rights were removed.". The answer is "<name> is now a member.", and the log
@@ -37,12 +37,17 @@ server checks the rights of the player behind every request again and answers wi
 - **REQ-025** Removing a player from the list works only for a member who is offline; an admin, or a member who
   is online, gets "Only members who are offline can be removed from the list." and stays. A removed player is gone
   from the list and the file; the answer is "<name> was removed from the list.", and the log says `<by> removed
-  <name> from the list`. When they join again they come back as a new member (ROLE-011).
+  <name> from the list`. When they join again they come back as a new member (ROLE-019).
 - **REQ-026** After every change the list is saved (FILE-020), the player who asked gets the new list with the
   message, and every other open admin screen gets it without a message (REQ-040).
-- **REQ-027** A request with an action number the server doesn't know (from a player who may change things, about
-  a player on the list who isn't a super admin) changes nothing on the list; the server still saves the list and
-  answers with it, without a message.
+- ~~**REQ-027**~~ Retired in 1.0.0.4, replaced by REQ-028 (an unknown action still saved the list).
+- **REQ-028** A request from a player who may change things with an action number the server doesn't know changes
+  nothing and saves nothing; the player who asked gets the list without a message, and no other admin screen gets
+  it.
+- **REQ-029** When the game has neither of the functions that give admin rights (ROLE-020), a promotion of a target
+  who is online and has no admin rights still sets the role and answers as in REQ-023, but the target gets no
+  rights and no "made you an admin" notice; the log also says `can't make <name> admin: the game has no
+  addMasterUser`.
 
 ## The list it sends
 - **REQ-030** The list has every player on the server's list with: their id (FILE-015), name, role, whether they

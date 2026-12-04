@@ -173,6 +173,22 @@ def promotions():
 
 
 @test
+def promotion_when_the_game_cant_give_rights():
+    game = game_with_players()
+    game.run("UserManager.addMasterUserByConnection = nil; UserManager.addMasterUser = nil;"
+             " g_currentMission.userManager.addMasterUserByConnection = nil;"
+             " g_currentMission.userManager.addMasterUser = nil; LOG = {}; bobConn.sent = {};"
+             " d = request(sueConn, A.SET_ROLE, entryFor('Bob').id, 1)")
+    check(game.ev("entryFor('Bob').role") == 1 and game.ev("d.data.message") == "aa_result_admin|Bob"
+          and game.logged("[AutoAdmin] Sue made Bob admin") is not None,
+          "REQ-029 the role is set and the answer and log are as in REQ-023")
+    check(game.ev("bob.isMasterUser") is False
+          and game.logged("[AutoAdmin] can't make Bob admin: the game has no addMasterUser") is not None,
+          "REQ-029 the target gets no rights, and the log says so")
+    check(game.ev("lastOf(bobConn, AutoAdminNoticeEvent)") is None, "REQ-029 the target gets no 'made you an admin' notice")
+
+
+@test
 def demotions():
     game = game_with_players()
     game.run("LOG = {}; CLOCK_DATE = '2026-12-02 07:00'; d = request(sueConn, A.SET_ROLE, entryFor('Al').id, 0)")
@@ -247,9 +263,14 @@ def unknown_actions():
              " d = request(sueConn, 6, entryFor('Bob').id, 1)")
     check(game.ev("entryFor('Bob').role == before") and game.ev("entryFor('Bob') ~= nil")
           and game.ev("AutoAdmin.settings.rememberPasswordLogins") is True,
-          "REQ-027 an unknown action changes nothing")
-    check(game.ev("countKeys(FILES)") > 0 and game.ev("d.data.message") == "",
-          "REQ-027 the list is saved and sent without a message")
+          "REQ-028 an unknown action changes nothing")
+    check(game.ev("countKeys(FILES)") == 0, "REQ-028 an unknown action saves nothing")
+    check(game.ev("d.data.message") == "" and game.ev("#d.data.entries") == 3,
+          "REQ-028 the player who asked gets the list without a message")
+    check(game.ev("#sentOf(alConn, AutoAdminDataEvent)") == 0, "REQ-028 no other admin screen gets it")
+    game.run("FILES = {}; d = request(sueConn, 0, 0, 0)")
+    check(game.ev("countKeys(FILES)") == 0 and game.ev("d.data.message") == "",
+          "REQ-028 an unknown action without a player: the list, nothing saved")
 
 
 @test

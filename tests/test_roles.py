@@ -10,7 +10,7 @@ def roles_and_a_new_player():
     check(game.ev("AutoAdmin.ROLE_KEYS[0] == 'member' and AutoAdmin.ROLE_KEYS[1] == 'admin' "
                   "and AutoAdmin.ROLE_KEYS[2] == 'superAdmin'"), "ROLE-001 the role names in admins.xml")
     game.run("CLOCK_DATE = '2026-11-18 20:00'; u = joinUser('Ann', 'uid-ann')")
-    check(game.ev("entryFor('Ann').role") == 0, "ROLE-001 ROLE-011 a new player is a member")
+    check(game.ev("entryFor('Ann').role") == 0, "ROLE-001 ROLE-019 a new player is a member")
     check(game.ev("entryFor('Ann').locked") is False and game.ev("entryFor('Ann').restored") == 0,
           "ROLE-001 a new player is not locked out and has a restored count of 0")
 
@@ -86,22 +86,22 @@ def join_puts_players_on_the_list():
     game.run("CLOCK_DATE = '2026-11-18 20:00'; ann = joinUser('Ann', 'uid-ann')")
     e = game.ev("entryFor('Ann')")
     check(e.uniqueUserId == "uid-ann" and e.name == "Ann" and e.firstSeen == "2026-11-18 20:00",
-          "ROLE-011 a new player is listed by unique id, nickname, first seen = now")
+          "ROLE-019 a new player is listed by unique id, nickname, first seen = now")
     check(game.ev("AutoAdmin.players[1].lastSeen") == "2026-11-18 20:00", "ROLE-012 last joined = now")
     game.run("CLOCK_DATE = '2026-11-19 08:30'; leaveUser(ann); ann2 = joinUser('Annie', 'uid-ann')")
-    check(game.ev("#AutoAdmin.players") == 1, "ROLE-011 the same unique id keeps its entry")
+    check(game.ev("#AutoAdmin.players") == 1, "ROLE-019 the same unique id keeps its entry")
     e = game.ev("AutoAdmin.players[1]")
     check(e.name == "Annie" and e.firstSeen == "2026-11-18 20:00" and e.lastSeen == "2026-11-19 08:30",
-          "ROLE-011 ROLE-012 the entry takes the current nickname, keeps first seen, last joined = now")
+          "ROLE-019 ROLE-012 the entry takes the current nickname, keeps first seen, last joined = now")
     game.run("leaveUser(ann2); ann3 = joinUser('', 'uid-ann')")
-    check(game.ev("AutoAdmin.players[1].name") == "Annie", "ROLE-011 an empty nickname keeps the name")
+    check(game.ev("AutoAdmin.players[1].name") == "Annie", "ROLE-019 an empty nickname keeps the name")
     game.run("noname = joinUser(nil, 'uid-noname')")
-    check(game.ev("AutoAdmin.byUniqueId['uid-noname'].name") == "?", "ROLE-011 a player without nickname is '?'")
+    check(game.ev("AutoAdmin.byUniqueId['uid-noname'].name") == "?", "ROLE-019 a player without nickname is '?'")
     game.run("empty = joinUser('', 'uid-empty')")
-    check(game.ev("AutoAdmin.byUniqueId['uid-empty'].name") == "", "ROLE-011 an empty nickname stays empty")
+    check(game.ev("AutoAdmin.byUniqueId['uid-empty'].name") == "?", "ROLE-019 a new player with an empty nickname is '?'")
     fmt = game.ev("(function() local f; local old = getDate; getDate = function(x) f = x; return old(x) end;"
                   " joinUser('Fmt', 'uid-fmt'); getDate = old; return f end)()")
-    check(fmt == "%Y-%m-%d %H:%M", f"ROLE-011 the date format is YYYY-MM-DD HH:MM: {fmt}")
+    check(fmt == "%Y-%m-%d %H:%M", f"ROLE-019 the date format is YYYY-MM-DD HH:MM: {fmt}")
 
 
 @test
@@ -305,9 +305,19 @@ def remember_off_keeps_password_logins_for_the_session():
     game.run("sue = joinUser('Sue', 'uid-sue'); passwordLogin(sue); bob, bobConn = joinUser('Bob', 'uid-bob');"
              " AutoAdmin.settings.rememberPasswordLogins = false; FILES = {}; bobConn.sent = {}; passwordLogin(bob)")
     check(game.ev("bob.isMasterUser") and game.ev("entryFor('Bob').role") == 0,
-          "ROLE-033 remember off: admin rights for this session, role stays member")
+          "ROLE-036 remember off: admin rights for this session, role stays member")
     check(game.ev("countKeys(FILES)") == 0 and game.ev("#bobConn.sent") == 0,
-          "ROLE-033 remember off: nothing saved, no notice")
+          "ROLE-036 remember off: nothing saved, no notice")
+    # a player the login puts on the list (before their join check): the list is saved and open screens get it
+    game.run("viewer, viewerConn = joinUser('Vic', 'uid-vic'); viewer.isMasterUser = true;"
+             " AutoAdmin.subscribers[viewerConn] = true; viewerConn.sent = {}; FILES = {};"
+             " pat, patConn = connectUser('Pat', 'uid-pat'); passwordLogin(pat)")
+    check(game.ev("pat.isMasterUser") and game.ev("entryFor('Pat').role") == 0
+          and game.ev("#patConn.sent") == 0, "ROLE-036 a new player: rights for this session, member, no notice")
+    check(game.ev("(function() for k, v in pairs(savedFile() or {}) do if v == 'uid-pat' then return true end end"
+                  " return false end)()") is True,
+          "ROLE-036 a player the login put on the list is saved")
+    check(game.ev("#sentOf(viewerConn, AutoAdminDataEvent)") == 1, "ROLE-036 open admin screens get the list")
 
 
 @test

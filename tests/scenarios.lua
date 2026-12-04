@@ -74,7 +74,7 @@ check(UserManager.autoAdminAddedHandler ~= nil, "PKG-010 addMasterUser handler s
 local um = start()
 local chris, chrisConn = join(um, "Chris", "uid-chris")
 local steve, steveConn = join(um, "Steve", "uid-steve")
-check(entryFor("Chris") ~= nil and entryFor("Chris").role == ROLE.MEMBER, "ROLE-011 Chris on the list as member")
+check(entryFor("Chris") ~= nil and entryFor("Chris").role == ROLE.MEMBER, "ROLE-019 Chris on the list as member")
 check(not chris:getIsMasterUser(), "ROLE-015 a member does not get admin on join")
 
 -- 3. the first password login makes the super admin, the next one an admin
@@ -167,7 +167,7 @@ request(chrisConn, ACTION.SET_REMEMBER, 0, 0)
 check(AutoAdmin.settings.rememberPasswordLogins == false, "REQ-020 setting off")
 local dave = join(um, "Dave", "uid-dave")
 passwordLogin(um, dave)
-check(dave:getIsMasterUser() and entryFor("Dave").role == ROLE.MEMBER, "ROLE-033 admin this session, still member")
+check(dave:getIsMasterUser() and entryFor("Dave").role == ROLE.MEMBER, "ROLE-036 admin this session, still member")
 um = start()
 check(AutoAdmin.settings.rememberPasswordLogins == false, "FILE-021 setting saved")
 

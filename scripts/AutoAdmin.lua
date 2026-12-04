@@ -28,7 +28,7 @@ AutoAdmin.ROLE = {MEMBER = 0, ADMIN = 1, SUPER = 2}
 AutoAdmin.ROLE_KEYS = {[0] = "member", [1] = "admin", [2] = "superAdmin"}
 
 -- who gave a player their role (shown in the admin screen)
-AutoAdmin.BY = {NONE = 0, PASSWORD = 1, FIRST = 2, PLAYER = 3, FILE = 4, HOST = 5}
+AutoAdmin.BY = {NONE = 0, PASSWORD = 1, FIRST = 2, PLAYER = 3, FILE = 4}
 
 -- wait this long after a player finished loading before making them admin (their game is ready by then)
 AutoAdmin.JOIN_DELAY = 3000
@@ -157,18 +157,24 @@ function AutoAdmin:getEntryById(id)
     return nil
 end
 
+-- the player's entry, added as a new member when they aren't on the list yet; the second value is true when added
 function AutoAdmin:getOrAddEntry(user)
     local uniqueUserId = user:getUniqueUserId()
     if uniqueUserId == nil or uniqueUserId == "" then
-        return nil
+        return nil, false
+    end
+    local nickname = user:getNickname()
+    if nickname == "" then
+        nickname = nil
     end
     local entry = self.byUniqueId[uniqueUserId]
     if entry == nil then
-        entry = self:addEntry(uniqueUserId, user:getNickname())
-    elseif user:getNickname() ~= nil and user:getNickname() ~= "" then
-        entry.name = user:getNickname()
+        return self:addEntry(uniqueUserId, nickname), true
     end
-    return entry
+    if nickname ~= nil then
+        entry.name = nickname
+    end
+    return entry, false
 end
 
 function AutoAdmin:hasSuperAdmin()
@@ -341,7 +347,7 @@ function AutoAdmin.onMasterUserAdded(userManager, user)
     if not self.isServer or not self.isMultiplayer or self.granting or user == nil or AutoAdmin.isHostUser(user) then
         return
     end
-    local entry = self:getOrAddEntry(user)
+    local entry, isNew = self:getOrAddEntry(user)
     if entry == nil then
         return
     end
@@ -361,7 +367,8 @@ function AutoAdmin.onMasterUserAdded(userManager, user)
         self:setRole(entry, AutoAdmin.ROLE.ADMIN, AutoAdmin.BY.PASSWORD)
         log("%s logged in with the admin password: now an admin", entry.name)
         self:notify(user, "aa_notice_remembered", entry.name)
-    else
+    elseif not isNew then
+        -- remember off: admin for this session only; the list only changed when the login put them on it
         return
     end
     self:saveToFile()
@@ -424,6 +431,12 @@ function AutoAdmin:onRequest(connection, action, entryId, value)
         return
     end
 
+    if action ~= AutoAdmin.ACTION.SET_REMEMBER and action ~= AutoAdmin.ACTION.SET_ROLE and action ~= AutoAdmin.ACTION.FORGET then
+        -- an action this server doesn't know: nothing changes, nothing is saved
+        self:sendData(connection, "")
+        return
+    end
+
     local byName = user:getNickname() or "?"
     local message = ""
     if action == AutoAdmin.ACTION.SET_REMEMBER then
@@ -465,10 +478,8 @@ function AutoAdmin:onRequest(connection, action, entryId, value)
             log("%s made %s %s", byName, entry.name, AutoAdmin.ROLE_KEYS[role])
             if role >= AutoAdmin.ROLE.ADMIN then
                 message = (role == AutoAdmin.ROLE.SUPER and "aa_result_super|" or "aa_result_admin|") .. entry.name
-                if target ~= nil and not target:getIsMasterUser() then
-                    self:grant(target)
-                end
-                if target ~= nil then
+                -- an online target is told only when they have the rights (the game may not be able to give them)
+                if target ~= nil and (target:getIsMasterUser() or self:grant(target)) then
                     self:notify(target, role == AutoAdmin.ROLE.SUPER and "aa_notice_promotedSuper" or "aa_notice_promoted", byName)
                 end
             else
